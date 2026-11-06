@@ -52,6 +52,7 @@ class Settings(BaseSettings):
     admin_emails: str = ""  # comma separated; only these can edit the list (empty = anyone signed in)
     access_managed_by_panel: bool = False  # admin.tamairnv.co.uk owns the list, so the editor here turns off
     panel_managed_sites: str = ""  # comma separated slugs of other sites whose list admin.tamairnv.co.uk owns
+    default_site_strict_auth: bool = True  # the original site also needs a valid Access login; no LAN way in
     cf_team_domain: str | None = None  # e.g. team.cloudflareaccess.com; verifies the Access login token
     cf_access_aud: str | None = None  # the house Access app's AUD; no AUD means nobody counts as signed in
 

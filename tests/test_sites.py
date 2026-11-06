@@ -279,3 +279,18 @@ def test_panel_managed_site_cannot_edit_its_login_list(env, monkeypatch):
     assert access.managed_by_panel(site) is True and access.configured(site) is False
     other = tenancy.resolve("amy.tamairnv.co.uk")
     assert access.managed_by_panel(other) is False and access.configured(other) is True
+
+
+def test_original_site_needs_a_valid_login(env, monkeypatch):
+    """No way in without Access, including a LAN address, which falls through to the original site."""
+    monkeypatch.setattr(env, "default_site_strict_auth", True)
+    tenancy.invalidate()
+    c = TestClient(app)
+    for host in ("house.example.co.uk", "192.168.1.199:8095", "localhost:8095"):
+        assert c.get("/", headers={"host": host}).status_code == 403, host
+        assert c.get("/api/updated", headers={"host": host}).status_code == 403, host
+        assert c.get("/healthz", headers={"host": host}).status_code == 200, host
+    faked = {"host": "house.example.co.uk", "Cf-Access-Authenticated-User-Email": ADMIN}
+    assert c.get("/", headers=faked).status_code == 403
+    assert c.get("/", headers=site_headers("house.example.co.uk", ADMIN, "wrong-aud")).status_code == 403
+    assert c.get("/", headers=site_headers("house.example.co.uk", ADMIN, get_settings().cf_access_aud)).status_code == 200

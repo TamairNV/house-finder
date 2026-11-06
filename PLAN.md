@@ -400,3 +400,5 @@ subdomain with its own emails, plus a setup button, logs moved to admin, and a n
   First scrape: rightmove 127, unihomes 108, afs 60, sturents 12, spareroom 7, openrent 4 (no errors). Only 3 pass the
   filters; 22 more failed only on 2 bathrooms < 0.5 per person; Tamair said 2 for 5 is fine → 0.4, 20 pass.
 - 2026-11-05 (cloud): multi-site + admin site (§14). 140 tests. openwolf init run in repo.
+
+**2026-11-06:** Port 8095 is now 127.0.0.1 only and the original site needs a valid Access login too (HF_DEFAULT_SITE_STRICT_AUTH, on by default). This replaces the LAN and Tailscale access described above.

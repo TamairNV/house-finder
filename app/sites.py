@@ -191,7 +191,7 @@ def update(slug: str, **fields) -> Site:
             if k not in allowed or v is None:
                 continue
             if row.is_default and k in ("enabled", "strict_auth"):
-                continue  # the original site stays on and keeps LAN access
+                continue  # the original site stays on, and its login is set by HF_DEFAULT_SITE_STRICT_AUTH
             if k == "admin_emails":
                 v = ",".join(sorted({e.strip().lower() for e in v.split(",") if e.strip()}))
             setattr(row, k, v)

@@ -14,8 +14,8 @@ services:
       - ./config.yaml:/config/config.yaml:ro
       - ./.keys-cache:/keys-cache
     ports:
-      # 8095 is free on TNV-server (checked 2026-10-22). Bind to LAN/Tailscale only; see PLAN.md.
-      - "8095:8000"
+      # This machine only: tunnel "house" reaches it on localhost. A LAN-open port would bypass Cloudflare Access.
+      - "127.0.0.1:8095:8000"
     networks: [default, keys-net]
 networks:
   keys-net:

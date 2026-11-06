@@ -12,6 +12,7 @@ def access_login(monkeypatch):
     monkeypatch.setattr(s, "cf_access_aud", access_jwt.AUD)
     monkeypatch.setattr(s, "access_managed_by_panel", False)  # the real .env turns this on
     monkeypatch.setattr(s, "panel_managed_sites", "")
+    monkeypatch.setattr(s, "default_site_strict_auth", False)  # tests of the original site's login turn it on
     monkeypatch.setattr(s, "log_requests", False)  # test_sites turns it on where it matters
     monkeypatch.setattr(s, "admin_emails", s.admin_emails)
     monkeypatch.setattr(s, "admin_access_aud", None)

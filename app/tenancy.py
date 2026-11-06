@@ -52,7 +52,7 @@ def default_slug() -> str:
 def default_site() -> SiteInfo:
     st = get_settings()
     return SiteInfo(slug=st.default_site_slug, name="House finder", hostname=_host(st.base_url) or "localhost",
-                    db_url=st.db_url, is_default=True, strict_auth=False, access_aud=st.cf_access_aud,
+                    db_url=st.db_url, is_default=True, strict_auth=st.default_site_strict_auth, access_aud=st.cf_access_aud,
                     access_app_id=st.cf_access_app_id, access_policy_id=st.cf_access_policy_id)
 
 
