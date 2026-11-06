@@ -424,7 +424,7 @@ def _can_edit_access(request: Request) -> bool:
 @router.get("/access")
 def get_access(request: Request):
     out = {"configured": access.configured(), "can_edit": _can_edit_access(request), "me": _viewer(request),
-           "emails": [], "error": None}
+           "emails": [], "error": None, "managed_by_panel": access.managed_by_panel(tenancy.current())}
     if out["configured"]:
         try:
             out.update(access.list_emails())

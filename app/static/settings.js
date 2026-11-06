@@ -155,6 +155,7 @@ function readRecipient(div) {
 async function loadAccess() {
   const box = document.getElementById("access");
   const a = await api("/api/access");
+  if (a.managed_by_panel) { box.innerHTML = `<p class="muted">Who can log in is managed on the access panel. Ask Tamair to add someone.</p>`; return; }
   if (!a.configured) {
     box.innerHTML = `<p class="muted">Not connected to Cloudflare yet. Add <code>HF_CF_API_TOKEN</code> (Access: Apps and Policies: Edit) to <code>.env</code> and restart.</p>`;
     return;

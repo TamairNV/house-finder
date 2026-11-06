@@ -251,3 +251,31 @@ def test_check_live_reads_a_real_page(monkeypatch, status, loc, state):
     monkeypatch.setattr(cloudflare.httpx, "get", fake_get)
     res = cloudflare.check_live("zach.tamairnv.co.uk")
     assert res["state"] == state and res["ok"] == (state == "protected") and seen == ["https://zach.tamairnv.co.uk/"]
+
+
+def test_panel_managed_site_cannot_edit_its_login_list(env, monkeypatch):
+    """Only the named site turns read-only, in the admin site and on its own Settings page."""
+    c = TestClient(app)
+    make_site(c, "zach")
+    make_site(c, "amy", people=[{"email": "amy@example.com", "name": "Amy", "digest": True, "owner": True}])
+    monkeypatch.setattr(env, "cf_api_token", "t")
+    monkeypatch.setattr(env, "panel_managed_sites", " zach ")
+    monkeypatch.setattr(access, "list_emails", lambda site=None: {"emails": ["a@example.com"]})
+    edits = []
+    monkeypatch.setattr(access, "add_email", lambda *a, **k: edits.append(a) or [])
+    monkeypatch.setattr(access, "remove_email", lambda *a, **k: edits.append(a) or [])
+
+    r = c.get("/api/sites/zach/access", headers=admin_headers()).json()
+    assert r["read_only"] is True and r["emails"] == ["a@example.com"]
+    assert c.post("/api/sites/zach/access", json={"email": "x@example.com"}, headers=admin_headers()).status_code == 400
+    assert c.delete("/api/sites/zach/access/a@example.com", headers=admin_headers()).status_code == 400
+    assert edits == []
+
+    assert c.get("/api/sites/amy/access", headers=admin_headers()).json()["read_only"] is False
+    assert c.post("/api/sites/amy/access", json={"email": "x@example.com"}, headers=admin_headers()).status_code == 200
+    assert len(edits) == 1
+
+    site = tenancy.resolve("zach.tamairnv.co.uk")
+    assert access.managed_by_panel(site) is True and access.configured(site) is False
+    other = tenancy.resolve("amy.tamairnv.co.uk")
+    assert access.managed_by_panel(other) is False and access.configured(other) is True

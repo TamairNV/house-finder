@@ -27,12 +27,18 @@ class AccessError(Exception):
     pass
 
 
-def configured(site=None) -> bool:
-    """Can the site's own Settings page edit its login list? (The admin site always can.)"""
-    from .tenancy import current
+def managed_by_panel(site) -> bool:
+    """Does the access panel (admin.tamairnv.co.uk) own this site's login list? Then nothing here may edit it."""
     st = get_settings()
+    slugs = {s.strip() for s in st.panel_managed_sites.split(",") if s.strip()}
+    return (site.is_default and st.access_managed_by_panel) or site.slug in slugs
+
+
+def configured(site=None) -> bool:
+    """Can the site's own Settings page edit its login list?"""
+    from .tenancy import current
     site = site or current()
-    return bool(st.cf_api_token) and not (site.is_default and st.access_managed_by_panel)
+    return bool(get_settings().cf_api_token) and not managed_by_panel(site)
 
 
 def token_set() -> bool:

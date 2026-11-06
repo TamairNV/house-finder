@@ -230,7 +230,7 @@ def check_site(slug: str):
 def site_access(slug: str):
     info = _info(slug)
     out = {"configured": access.token_set(), "emails": [], "error": None,
-           "read_only": info.is_default and get_settings().access_managed_by_panel}
+           "read_only": access.managed_by_panel(info)}
     if out["configured"]:
         try:
             out.update(access.list_emails(info))
@@ -244,7 +244,7 @@ class EmailIn(BaseModel):
 
 
 def _editable(info: tenancy.SiteInfo) -> None:
-    if info.is_default and get_settings().access_managed_by_panel:
+    if access.managed_by_panel(info):
         raise HTTPException(400, "This site's login list is managed by the access panel.")
 
 
